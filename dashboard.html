@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HostelPulse | IIM Sambalpur Live Network Command Map</title>
+<style>
+  :root {
+    --bg: #0b1220; --panel: #131c2e; --line: #243049; --text: #f1f5f9; --muted: #94a3b8;
+    --cyan: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 16px;
+    background: radial-gradient(1200px 600px at 90% -10%, #12304a55, transparent), var(--bg); min-height: 100vh;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 18px; letter-spacing: .12em; color: var(--cyan); }
+  .live { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+  .dot.off { background: var(--red); animation: flash 1s infinite; }
+  main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; padding: 0 28px 20px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: rgba(255,255,255,.045); border: 1px solid #ffffff1f; border-radius: 16px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: .1em; color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  .bld { fill: #94a3b822; stroke: #94a3b8; stroke-width: 2.5; stroke-dasharray: 8 6; }
+  .green .bld { fill: #22c55e26; stroke: var(--green); stroke-dasharray: none; }
+  .amber .bld { fill: #f59e0b2e; stroke: var(--amber); stroke-dasharray: none; }
+  .red .bld { fill: #ef444455; stroke: var(--red); stroke-width: 4; stroke-dasharray: none; animation: pulse 1s infinite; }
+  .name { font-size: 20px; font-weight: 700; fill: var(--text); }
+  .status { font-size: 16px; font-weight: 700; }
+  .green .status { fill: var(--green); } .amber .status { fill: var(--amber); } .red .status { fill: var(--red); }
+  .waiting .status { fill: var(--muted); }
+  .metric { font-size: 15px; fill: var(--text); }
+  .sub { font-size: 13px; fill: var(--muted); }
+  .road { stroke: var(--cyan); stroke-width: 2; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .55; }
+  .sym { display: none; } .green .sym.ok, .amber .sym.warn, .red .sym.crit { display: block; }
+  @keyframes pulse { 50% { fill: #ef444400; stroke-opacity: .35; } }
+  @keyframes flash { 50% { opacity: .25; } }
+  #tickets { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow-y: auto; }
+  .tk { border-left: 5px solid var(--muted); background: #ffffff0a; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .tk.critical { border-color: var(--red); background: #ef44441f; }
+  .tk.warning { border-color: var(--amber); background: #f59e0b1a; }
+  .tk.resolved { border-color: var(--green); background: #22c55e14; }
+  .tk b { display: block; margin-bottom: 4px; letter-spacing: .04em; }
+  .critical b { color: var(--red); } .warning b { color: var(--amber); } .resolved b { color: var(--green); }
+  .tk .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .empty { color: var(--muted); font-size: 14px; }
+  footer { padding: 0 28px 28px; display: grid; gap: 12px; }
+  .legend { color: var(--muted); font-size: 14px; }
+  .sim { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .sim .z { color: var(--muted); font-size: 14px; }
+  button {
+    background: #ffffff10; color: var(--text); border: 1px solid #ffffff2a; border-radius: 8px; padding: 6px 12px;
+    font: inherit; font-size: 14px; cursor: pointer;
+  }
+  button:hover { border-color: var(--cyan); } button.on { background: #38bdf833; border-color: var(--cyan); }
+  .warn-box { background: #f59e0b1f; border: 1px solid #f59e0b66; border-radius: 10px; padding: 10px 14px; font-size: 14px; display: none; }
+  .badge { font-size: 12px; fill: var(--cyan); letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HOSTELPULSE // IIM SAMBALPUR LIVE NETWORK COMMAND MAP</h1>
+  <div class="live"><span class="dot" id="live"></span><span id="liveText">connecting...</span>
+    <button id="sound">Sound: off</button></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>CAMPUS MAP</h2>
+    <svg id="map" viewBox="0 0 780 520" role="img" aria-label="Campus network health map"></svg>
+  </section>
+  <section class="card">
+    <h2>LIVE AUTO-GENERATED INCIDENT TICKETS</h2>
+    <div id="tickets"><div class="empty">No incidents yet. All quiet.</div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="warn-box" id="unmapped"></div>
+  <div class="legend">Green: healthy &nbsp;|&nbsp; Amber: degraded, short of an outage &nbsp;|&nbsp; Red: critical (loss above 15%, dead uplink, or no heartbeat). Each state has its own shape as well as its own colour.</div>
+  <div class="sim" id="sim"></div>
+</footer>
+
+<script>
+const LAYOUT = {
+  "academic": [40, 30], "library": [430, 30], "hostel-a": [40, 280], "hostel-b": [430, 280]
+};
+const W = 310, H = 210;
+const svg = document.getElementById('map');
+const els = {};
+const NS = 'http://www.w3.org/2000/svg';
+const E = (tag, attrs, parent, text) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  (parent || svg).appendChild(n); return n;
+};
+
+// roads between buildings
+const centre = z => [LAYOUT[z][0] + W / 2, LAYOUT[z][1] + H / 2];
+[["academic","library"],["academic","hostel-a"],["library","hostel-b"],["hostel-a","hostel-b"]].forEach(([a,b]) => {
+  const [x1,y1] = centre(a), [x2,y2] = centre(b);
+  E('line', {x1, y1, x2, y2, class: 'road'});
+});
+
+function build(id, name) {
+  const [x, y] = LAYOUT[id];
+  const g = E('g', {class: 'waiting', transform: `translate(${x},${y})`});
+  E('rect', {width: W, height: H, rx: 22, fill: '#0e1626'}, g);   // opaque base so roads don't show through
+  E('rect', {class: 'bld', width: W, height: H, rx: 22}, g);
+  // status symbols: circle = healthy, triangle = degraded, cross = critical
+  const s1 = E('g', {class: 'sym ok'}, g);   E('circle', {cx: 34, cy: 38, r: 11, fill: '#22c55e'}, s1);
+  const s2 = E('g', {class: 'sym warn'}, g); E('polygon', {points: '34,26 46,48 22,48', fill: '#f59e0b'}, s2);
+  const s3 = E('g', {class: 'sym crit'}, g);
+  E('line', {x1: 23, y1: 27, x2: 45, y2: 49, stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round'}, s3);
+  E('line', {x1: 45, y1: 27, x2: 23, y2: 49, stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round'}, s3);
+  E('text', {class: 'name', x: 62, y: 45}, g, name);
+  els[id] = {
+    g,
+    label: E('text', {class: 'sub', x: 62, y: 66}, g, ''),
+    status: E('text', {class: 'status', x: 24, y: 104}, g, 'WAITING'),
+    m1: E('text', {class: 'metric', x: 24, y: 134}, g, ''),
+    m2: E('text', {class: 'metric', x: 24, y: 158}, g, ''),
+    m3: E('text', {class: 'sub', x: 24, y: 184}, g, ''),
+    badge: E('text', {class: 'badge', x: W - 24, y: 30, 'text-anchor': 'end'}, g, ''),
+  };
+}
+Object.keys(LAYOUT).forEach(id => build(id, {academic:'Academic Block', library:'Central Library', 'hostel-a':'Hostel Block A', 'hostel-b':'Hostel Block B'}[id]));
+
+const STATUS = {green: 'HEALTHY', amber: 'DEGRADED', red: 'CRITICAL OUTAGE', waiting: 'WAITING FOR NODE'};
+const fmt = v => (v === null || v === undefined) ? 'TIMEOUT' : Math.round(v) + ' ms';
+
+function paint(id, z) {
+  const e = els[id]; if (!e) return;
+  e.g.setAttribute('class', z.state);
+  e.label.textContent = z.label + (z.ssid ? '  |  ' + z.ssid : '');
+  e.status.textContent = STATUS[z.state] || z.state.toUpperCase();
+  e.badge.textContent = z.simulated ? 'SIMULATED' : '';
+  if (z.state === 'waiting') { e.m1.textContent = ''; e.m2.textContent = ''; e.m3.textContent = 'No node has reported yet'; return; }
+  e.m1.textContent = 'Gateway ' + fmt(z.gateway_ms) + '  |  ISP ' + fmt(z.external_ms);
+  e.m2.textContent = 'Loss ' + Math.round(z.loss || 0) + '%  |  ' + z.nodes_active + '/' + z.nodes_total + ' node(s) active';
+  e.m3.textContent = z.state === 'green' ? 'Last report ' + z.age + ' s ago' : z.diagnosis.slice(0, 44) + (z.diagnosis.length > 44 ? '...' : '');
+}
+
+// tickets
+let seen = new Set(), first = true, sound = false, actx = null;
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.35);
+  } catch (e) {}
+}
+document.getElementById('sound').onclick = ev => {
+  sound = !sound; ev.target.textContent = 'Sound: ' + (sound ? 'on' : 'off'); ev.target.classList.toggle('on', sound);
+  if (sound) beep();
+};
+function tickets(list) {
+  const box = document.getElementById('tickets');
+  if (!list.length) { box.innerHTML = '<div class="empty">No incidents yet. All quiet.</div>'; return; }
+  box.innerHTML = '';
+  list.forEach(t => {
+    const d = document.createElement('div'); d.className = 'tk ' + t.severity;
+    const head = {critical: 'CRITICAL ALERT', warning: 'WARNING', resolved: 'RESOLVED'}[t.severity];
+    const b = document.createElement('b'); b.textContent = head + '  |  ' + t.time + (t.simulated ? '  |  SIMULATED' : ''); d.appendChild(b);
+    const loc = document.createElement('div'); loc.textContent = t.zone_name + (t.ssid ? '  (' + t.ssid + ')' : ''); d.appendChild(loc);
+    const dg = document.createElement('div'); dg.textContent = t.diagnosis; d.appendChild(dg);
+    if (t.severity !== 'resolved') {
+      const m = document.createElement('div'); m.className = 'meta';
+      m.textContent = 'Gateway ' + fmt(t.gateway_ms) + '  |  ISP ' + fmt(t.external_ms) + '  |  Loss ' + Math.round(t.loss || 0) + '%' + (t.bssid ? '  |  BSSID ' + t.bssid : '');
+      d.appendChild(m);
+    }
+    box.appendChild(d);
+    if (!seen.has(t.id)) { seen.add(t.id); if (!first && sound && t.severity === 'critical') beep(); }
+  });
+  first = false;
+}
+
+// simulation controls (only shown when the server runs with --simulate)
+let simBuilt = '';
+function simControls(s) {
+  const key = (s.sim || []).join(',');
+  const box = document.getElementById('sim');
+  if (!key) { box.innerHTML = ''; simBuilt = ''; return; }
+  if (key !== simBuilt) {
+    simBuilt = key; box.innerHTML = '<span class="z">Demo controls (simulated zones):</span>';
+    s.sim.forEach(z => {
+      const wrap = document.createElement('span'); wrap.dataset.zone = z;
+      wrap.innerHTML = '<span class="z">' + z + ': </span>';
+      [['ok','OK'],['degraded','Degraded'],['down','ISP down'],['apfail','AP fail'],['blackout','Blackout']].forEach(([m, label]) => {
+        const b = document.createElement('button'); b.textContent = label; b.dataset.mode = m;
+        b.onclick = () => fetch('/api/sim?zone=' + z + '&mode=' + m); wrap.appendChild(b); wrap.appendChild(document.createTextNode(' '));
+      });
+      box.appendChild(wrap);
+    });
+  }
+  box.querySelectorAll('span[data-zone]').forEach(w => w.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('on', (s.sim_modes || {})[w.dataset.zone] === b.dataset.mode)));
+}
+
+async function tick() {
+  const live = document.getElementById('live'), txt = document.getElementById('liveText');
+  try {
+    const s = await (await fetch('/api/state', {cache: 'no-store'})).json();
+    if (!s.zones) throw new Error('starting');
+    for (const id in s.zones) paint(id, s.zones[id]);
+    tickets(s.incidents || []); simControls(s);
+    const un = document.getElementById('unmapped');
+    if (s.unmapped && s.unmapped.length) {
+      un.style.display = 'block';
+      un.textContent = 'Reading received from a network that is not mapped to a zone: ' +
+        s.unmapped.map(u => (u.ssid || 'unknown') + ' (' + u.node + ')').join(', ') + '. Restart the server with --map "NAME=hostel-a".';
+    } else un.style.display = 'none';
+    live.className = 'dot'; txt.textContent = 'ZERO-TOUCH TELEMETRY ACTIVE  |  ' + s.server_time;
+  } catch (e) { live.className = 'dot off'; txt.textContent = 'Server unreachable'; }
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>
