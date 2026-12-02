@@ -6,39 +6,52 @@
 <title>HostelPulse | IIM Sambalpur Live Network Command Map</title>
 <style>
   :root {
-    --bg: #0b1220; --panel: #131c2e; --line: #243049; --text: #f1f5f9; --muted: #94a3b8;
-    --cyan: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+    --bg: #0b1220; --line: #243049; --text: #f1f5f9; --muted: #94a3b8;
+    --cyan: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --grey: #64748b;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; color: var(--text); font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 16px;
-    background: radial-gradient(1200px 600px at 90% -10%, #12304a55, transparent), var(--bg); min-height: 100vh;
+    margin: 0; color: var(--text); font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 16px; min-height: 100vh;
+    background: radial-gradient(1100px 600px at 92% -8%, #12304a66, transparent), radial-gradient(900px 500px at -5% 105%, #2a2a6a44, transparent), var(--bg);
   }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; gap: 16px; flex-wrap: wrap; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px 10px; gap: 16px; flex-wrap: wrap; }
   h1 { margin: 0; font-size: 18px; letter-spacing: .12em; color: var(--cyan); }
   .live { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
   .dot.off { background: var(--red); animation: flash 1s infinite; }
-  main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; padding: 0 28px 20px; }
-  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
-  .card { background: rgba(255,255,255,.045); border: 1px solid #ffffff1f; border-radius: 16px; padding: 16px; }
-  .card h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: .1em; color: var(--muted); }
-  svg { width: 100%; height: auto; display: block; }
-  .bld { fill: #94a3b822; stroke: #94a3b8; stroke-width: 2.5; stroke-dasharray: 8 6; }
-  .green .bld { fill: #22c55e26; stroke: var(--green); stroke-dasharray: none; }
-  .amber .bld { fill: #f59e0b2e; stroke: var(--amber); stroke-dasharray: none; }
-  .red .bld { fill: #ef444455; stroke: var(--red); stroke-width: 4; stroke-dasharray: none; animation: pulse 1s infinite; }
-  .name { font-size: 20px; font-weight: 700; fill: var(--text); }
-  .status { font-size: 16px; font-weight: 700; }
-  .green .status { fill: var(--green); } .amber .status { fill: var(--amber); } .red .status { fill: var(--red); }
-  .waiting .status { fill: var(--muted); }
-  .metric { font-size: 15px; fill: var(--text); }
-  .sub { font-size: 13px; fill: var(--muted); }
-  .road { stroke: var(--cyan); stroke-width: 2; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .55; }
-  .sym { display: none; } .green .sym.ok, .amber .sym.warn, .red .sym.crit { display: block; }
-  @keyframes pulse { 50% { fill: #ef444400; stroke-opacity: .35; } }
   @keyframes flash { 50% { opacity: .25; } }
-  #tickets { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow-y: auto; }
+  main { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(310px, 1fr); gap: 20px; padding: 0 28px 16px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: rgba(255,255,255,.045); border: 1px solid #ffffff1f; border-radius: 16px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .1em; color: var(--muted); }
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; min-height: 34px; }
+  .crumb { font-size: 15px; color: var(--muted); margin-right: auto; }
+  .crumb b { color: var(--text); }
+  button, select {
+    background: #ffffff10; color: var(--text); border: 1px solid #ffffff2a; border-radius: 8px; padding: 6px 12px;
+    font: inherit; font-size: 14px; cursor: pointer;
+  }
+  select option { background: #131c2e; }
+  button:hover { border-color: var(--cyan); } button.on { background: #38bdf833; border-color: var(--cyan); }
+  .hide { display: none !important; }
+  #stage { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; user-select: none; }
+  #stage:active { cursor: grabbing; }
+  #stage text { font-family: Calibri, "Segoe UI", Arial, sans-serif; pointer-events: none; }
+  .fade { animation: fadein .45s ease; }
+  @keyframes fadein { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  .hint { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2px; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .05em; color: #0b1220; }
+  .chip.green { background: var(--green); } .chip.amber { background: var(--amber); } .chip.red { background: var(--red); } .chip.waiting { background: var(--grey); color: #fff; }
+  .fl { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .fl button { padding: 4px 10px; }
+  .fl button.green { border-color: #22c55e88; } .fl button.amber { border-color: #f59e0baa; } .fl button.red { border-color: #ef4444cc; }
+  .fl button.sel { background: #38bdf833; border-color: var(--cyan); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 14px; margin-top: 8px; }
+  .grid span { color: var(--muted); } .grid b { font-weight: 600; word-break: break-all; }
+  .diag { font-size: 15px; margin: 8px 0 2px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 10px; border-top: 1px solid #ffffff14; padding-top: 8px; }
+  #tickets { display: flex; flex-direction: column; gap: 10px; max-height: 330px; overflow-y: auto; }
   .tk { border-left: 5px solid var(--muted); background: #ffffff0a; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
   .tk.critical { border-color: var(--red); background: #ef44441f; }
   .tk.warning { border-color: var(--amber); background: #f59e0b1a; }
@@ -49,15 +62,8 @@
   .empty { color: var(--muted); font-size: 14px; }
   footer { padding: 0 28px 28px; display: grid; gap: 12px; }
   .legend { color: var(--muted); font-size: 14px; }
-  .sim { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
-  .sim .z { color: var(--muted); font-size: 14px; }
-  button {
-    background: #ffffff10; color: var(--text); border: 1px solid #ffffff2a; border-radius: 8px; padding: 6px 12px;
-    font: inherit; font-size: 14px; cursor: pointer;
-  }
-  button:hover { border-color: var(--cyan); } button.on { background: #38bdf833; border-color: var(--cyan); }
+  .sim { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 14px; color: var(--muted); }
   .warn-box { background: #f59e0b1f; border: 1px solid #f59e0b66; border-radius: 10px; padding: 10px 14px; font-size: 14px; display: none; }
-  .badge { font-size: 12px; fill: var(--cyan); letter-spacing: .08em; }
 </style>
 </head>
 <body>
@@ -69,150 +75,397 @@
 
 <main>
   <section class="card">
-    <h2>CAMPUS MAP</h2>
-    <svg id="map" viewBox="0 0 780 520" role="img" aria-label="Campus network health map"></svg>
+    <div class="bar">
+      <span class="crumb" id="crumb"><b>Campus</b></span>
+      <button id="back" class="hide">Back to campus</button>
+      <button id="explode" class="hide on">Spread floors</button>
+      <button id="auto">Auto-rotate</button>
+      <button id="reset">Reset view</button>
+    </div>
+    <svg id="stage" viewBox="0 0 780 520" role="img" aria-label="3D campus network health map"><g id="world"></g></svg>
+    <div class="hint" id="hint">Drag to rotate, scroll to zoom, click a building to see its floors.</div>
   </section>
-  <section class="card">
-    <h2>LIVE AUTO-GENERATED INCIDENT TICKETS</h2>
-    <div id="tickets"><div class="empty">No incidents yet. All quiet.</div></div>
-  </section>
+  <div class="side">
+    <section class="card hide" id="liveCard">
+      <h2>LIVE NODE: HOSTEL BLOCK A</h2>
+      <div id="liveBody"></div>
+    </section>
+    <section class="card hide" id="floorCard">
+      <h2>FLOOR-BY-FLOOR SIGNAL</h2>
+      <div id="floorBody"></div>
+    </section>
+    <section class="card">
+      <h2>LIVE AUTO-GENERATED INCIDENT TICKETS</h2>
+      <div id="tickets"><div class="empty">No incidents yet. All quiet.</div></div>
+    </section>
+  </div>
 </main>
 
 <footer>
   <div class="warn-box" id="unmapped"></div>
-  <div class="legend">Green: healthy &nbsp;|&nbsp; Amber: degraded, short of an outage &nbsp;|&nbsp; Red: critical (loss above 15%, dead uplink, or no heartbeat). Each state has its own shape as well as its own colour.</div>
+  <div class="legend">Green: healthy &nbsp;|&nbsp; Amber: degraded (weak signal, loss, slow) &nbsp;|&nbsp; Red: critical (loss above 15%, dead uplink or router, or no heartbeat) &nbsp;|&nbsp; Grey: no node. Every state also has its own symbol. Hostel Block A is the live laptop; the other buildings are simulated.</div>
   <div class="sim" id="sim"></div>
 </footer>
 
 <script>
-const LAYOUT = {
-  "academic": [40, 30], "library": [430, 30], "hostel-a": [40, 280], "hostel-b": [430, 280]
+// ============================================================ constants
+const NAMES = {academic: 'Academic Block', library: 'Central Library', 'hostel-a': 'Hostel Block A', 'hostel-b': 'Hostel Block B'};
+const CAMPUS = {                                   // footprint centre and size on the ground plane
+  academic:   {pos: [-4.4, -3.5], size: [4.0, 2.8]},
+  library:    {pos: [ 4.4, -3.5], size: [4.0, 2.8]},
+  'hostel-a': {pos: [-4.4,  3.5], size: [3.6, 2.8]},
+  'hostel-b': {pos: [ 4.4,  3.5], size: [3.6, 2.8]},
 };
-const W = 310, H = 210;
-const svg = document.getElementById('map');
-const els = {};
-const NS = 'http://www.w3.org/2000/svg';
-const E = (tag, attrs, parent, text) => {
-  const n = document.createElementNS(NS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (text !== undefined) n.textContent = text;
-  (parent || svg).appendChild(n); return n;
-};
+const FH = 0.8;                                    // floor height
+const LIVE_H = 2.0;                                // height of the live (real-laptop) building
+const COL = {green: [34, 197, 94], amber: [245, 158, 11], red: [239, 68, 68], waiting: [100, 116, 139]};
+const LABEL = {green: 'HEALTHY', amber: 'DEGRADED', red: 'CRITICAL', waiting: 'NO NODE'};
+const SYM = {green: '\u25CF', amber: '\u25B2', red: '\u2716', waiting: '\u25CB'};
+const rgba = (c, f = 1, a = 1) => `rgba(${Math.min(255, c[0] * f | 0)},${Math.min(255, c[1] * f | 0)},${Math.min(255, c[2] * f | 0)},${a})`;
 
-// roads between buildings
-const centre = z => [LAYOUT[z][0] + W / 2, LAYOUT[z][1] + H / 2];
-[["academic","library"],["academic","hostel-a"],["library","hostel-b"],["hostel-a","hostel-b"]].forEach(([a,b]) => {
-  const [x1,y1] = centre(a), [x2,y2] = centre(b);
-  E('line', {x1, y1, x2, y2, class: 'road'});
-});
+// ============================================================ state
+let S = null;                                      // latest server state
+const view = {mode: 'campus', zone: null, floor: null, yaw: 0.72, pitch: 0.95, zoom: 1, explode: true, auto: false, hover: null};
+const DEFAULT_VIEW = {yaw: 0.72, pitch: 0.95, zoom: 1};
+const svg = document.getElementById('stage'), world = document.getElementById('world');
+let pulses = [], dragging = false;
 
-function build(id, name) {
-  const [x, y] = LAYOUT[id];
-  const g = E('g', {class: 'waiting', transform: `translate(${x},${y})`});
-  E('rect', {width: W, height: H, rx: 22, fill: '#0e1626'}, g);   // opaque base so roads don't show through
-  E('rect', {class: 'bld', width: W, height: H, rx: 22}, g);
-  // status symbols: circle = healthy, triangle = degraded, cross = critical
-  const s1 = E('g', {class: 'sym ok'}, g);   E('circle', {cx: 34, cy: 38, r: 11, fill: '#22c55e'}, s1);
-  const s2 = E('g', {class: 'sym warn'}, g); E('polygon', {points: '34,26 46,48 22,48', fill: '#f59e0b'}, s2);
-  const s3 = E('g', {class: 'sym crit'}, g);
-  E('line', {x1: 23, y1: 27, x2: 45, y2: 49, stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round'}, s3);
-  E('line', {x1: 45, y1: 27, x2: 23, y2: 49, stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round'}, s3);
-  E('text', {class: 'name', x: 62, y: 45}, g, name);
-  els[id] = {
-    g,
-    label: E('text', {class: 'sub', x: 62, y: 66}, g, ''),
-    status: E('text', {class: 'status', x: 24, y: 104}, g, 'WAITING'),
-    m1: E('text', {class: 'metric', x: 24, y: 134}, g, ''),
-    m2: E('text', {class: 'metric', x: 24, y: 158}, g, ''),
-    m3: E('text', {class: 'sub', x: 24, y: 184}, g, ''),
-    badge: E('text', {class: 'badge', x: W - 24, y: 30, 'text-anchor': 'end'}, g, ''),
-  };
+// ============================================================ tiny 3D engine (custom SVG, no libraries)
+const cam = {};
+function setCam() { cam.cy = Math.cos(view.yaw); cam.sy = Math.sin(view.yaw); cam.cp = Math.cos(view.pitch); cam.sp = Math.sin(view.pitch); }
+function makeProj(sc, ox, oy, mid) {
+  const tr = p => { const x = p[0] * cam.cy - p[1] * cam.sy, y = p[0] * cam.sy + p[1] * cam.cy, z = p[2];
+    return [x, z * cam.cp + y * cam.sp, y * cam.cp - z * cam.sp]; };           // [screen-x, up, depth (bigger = further)]
+  const m = tr(mid || [0, 0, 0]);
+  return p => { const t = tr(p); return [ox + (t[0] - m[0]) * sc, oy - (t[1] - m[1]) * sc, t[2] - m[2]]; };
 }
-Object.keys(LAYOUT).forEach(id => build(id, {academic:'Academic Block', library:'Central Library', 'hostel-a':'Hostel Block A', 'hostel-b':'Hostel Block B'}[id]));
+const FACES = [
+  {n: [0, 0, 1],  v: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], top: true},
+  {n: [1, 0, 0],  v: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]]},
+  {n: [-1, 0, 0], v: [[-1, 1, -1], [-1, -1, -1], [-1, -1, 1], [-1, 1, 1]]},
+  {n: [0, 1, 0],  v: [[1, 1, -1], [-1, 1, -1], [-1, 1, 1], [1, 1, 1]]},
+  {n: [0, -1, 0], v: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]]},
+];
+const LIGHT = (() => { const l = [-0.45, -0.55, 0.7], m = Math.hypot(...l); return l.map(v => v / m); })();
+const pstr = (P, pts) => pts.map(p => { const q = P(p); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-const STATUS = {green: 'HEALTHY', amber: 'DEGRADED', red: 'CRITICAL OUTAGE', waiting: 'WAITING FOR NODE'};
+/** One box. c = centre, h = half sizes, col = [r,g,b]. Draws only the faces turned towards the camera. */
+function box(P, c, h, col, o = {}) {
+  let out = '';
+  const attr = o.attr || '';
+  for (const F of FACES) {
+    const nx = F.n[0] * cam.cy - F.n[1] * cam.sy, ny = F.n[0] * cam.sy + F.n[1] * cam.cy, nz = F.n[2];
+    if (-ny * cam.cp + nz * cam.sp <= 0.001) continue;                       // faces away from the camera
+    const pts = F.v.map(v => [c[0] + v[0] * h[0], c[1] + v[1] * h[1], c[2] + v[2] * h[2]]);
+    const shade = (0.4 + 0.6 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2])) * (o.bright || 1);
+    const stroke = o.sel ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.16)';
+    out += `<polygon ${attr} points="${pstr(P, pts)}" fill="${rgba(col, shade, o.alpha === undefined ? 1 : o.alpha)}" stroke="${stroke}" stroke-width="${o.sel ? 2.4 : 1}" stroke-linejoin="round"/>`;
+    if (o.windows && !F.top) {                                              // lit windows on the walls
+      const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), n = Math.max(2, Math.floor(w / 0.8));
+      for (let i = 0; i < n; i++) {
+        const u0 = (i + 0.22) / n, u1 = (i + 0.78) / n, v0 = 0.3, v1 = 0.72;
+        const at = (u, v) => lerp3(lerp3(pts[0], pts[1], u), lerp3(pts[3], pts[2], u), v);
+        out += `<polygon ${attr} points="${pstr(P, [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)])}" fill="${rgba(col, 1.55 * Math.min(1, shade + .25), o.winA === undefined ? .8 : o.winA)}"/>`;
+      }
+    }
+  }
+  return out;
+}
+function ring(P, cx, cy, z, r, stroke, w, extra = '') {
+  const pts = []; for (let t = 0; t <= 28; t++) pts.push([cx + r * Math.cos(t / 28 * 6.2832), cy + r * Math.sin(t / 28 * 6.2832), z]);
+  return `<polyline points="${pstr(P, pts)}" fill="none" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
+}
+function groundPlate(P, hx, hy, z, fill) {
+  return `<polygon points="${pstr(P, [[-hx, -hy, z], [hx, -hy, z], [hx, hy, z], [-hx, hy, z]])}" fill="${fill}" stroke="#2c3b5c" stroke-width="2"/>`;
+}
+
+// ============================================================ helpers on state
+const floorState = (z, i) => { const f = z.floors[i]; if (f.state !== 'waiting') return f.state; return z.unassigned ? z.unassigned.state : 'waiting'; };
 const fmt = v => (v === null || v === undefined) ? 'TIMEOUT' : Math.round(v) + ' ms';
 
-function paint(id, z) {
-  const e = els[id]; if (!e) return;
-  e.g.setAttribute('class', z.state);
-  e.label.textContent = z.label + (z.ssid ? '  |  ' + z.ssid : '');
-  e.status.textContent = STATUS[z.state] || z.state.toUpperCase();
-  e.badge.textContent = z.simulated ? 'SIMULATED' : '';
-  if (z.state === 'waiting') { e.m1.textContent = ''; e.m2.textContent = ''; e.m3.textContent = 'No node has reported yet'; return; }
-  e.m1.textContent = 'Gateway ' + fmt(z.gateway_ms) + '  |  ISP ' + fmt(z.external_ms);
-  e.m2.textContent = 'Loss ' + Math.round(z.loss || 0) + '%  |  ' + z.nodes_active + '/' + z.nodes_total + ' node(s) active';
-  e.m3.textContent = z.state === 'green' ? 'Last report ' + z.age + ' s ago' : z.diagnosis.slice(0, 44) + (z.diagnosis.length > 44 ? '...' : '');
+// ============================================================ renderers
+function pill(x, y, name, sub, col, attr, sel, tag) {
+  const w = Math.max(name.length * 9.6, sub.length * 7.4) + 30, h = 44;
+  x = Math.max(w / 2 + 4, Math.min(780 - w / 2 - 4, x)); y = Math.max(16, y);
+  const tg = tag ? `<text x="${(x + w / 2 - 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" letter-spacing="1.2" fill="${tag === 'LIVE' ? '#22c55e' : '#38bdf8'}">${tag}</text>` : '';
+  return `${tg}<g ${attr}><rect x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="12" fill="rgba(11,18,32,.92)" stroke="${rgba(col)}" stroke-width="${sel ? 3 : 2}"/>
+    <text x="${x.toFixed(1)}" y="${(y + 19).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">${name}</text>
+    <text x="${x.toFixed(1)}" y="${(y + 37).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${rgba(col)}">${sub}</text></g>`;
 }
 
-// tickets
+function renderCampus() {
+  const P = makeProj(31 * view.zoom, 390, 305, [0, 0, 0.6]);
+  let s = groundPlate(P, 9.8, 7.6, 0, 'rgba(19,28,46,.96)');
+  for (let i = -8; i <= 8; i += 2) {
+    s += `<polyline points="${pstr(P, [[i, -7.6, 0], [i, 7.6, 0]])}" stroke="#243049" stroke-width="1" fill="none"/>`;
+    if (Math.abs(i) <= 6) s += `<polyline points="${pstr(P, [[-9.8, i, 0], [9.8, i, 0]])}" stroke="#243049" stroke-width="1" fill="none"/>`;
+  }
+  const L = [['academic', 'library'], ['academic', 'hostel-a'], ['library', 'hostel-b'], ['hostel-a', 'hostel-b']];
+  for (const [a, b] of L) s += `<polyline points="${pstr(P, [[...CAMPUS[a].pos, 0.02], [...CAMPUS[b].pos, 0.02]])}" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>`;
+  const zones = Object.keys(CAMPUS).filter(k => S.zones[k]);
+  // red buildings get pulsing rings on the ground
+  for (const k of zones) if (S.zones[k].state === 'red') {
+    const c = CAMPUS[k], r = Math.max(...c.size) / 2 + 0.9;
+    s += ring(P, c.pos[0], c.pos[1], 0.03, r, rgba(COL.red), 3, 'class="pulse" data-base="0.9"') + ring(P, c.pos[0], c.pos[1], 0.03, r + 0.8, rgba(COL.red), 2, 'class="pulse" data-base="0.5"');
+  }
+  const order = zones.map(k => ({k, d: P([...CAMPUS[k].pos, 0])[2]})).sort((a, b) => b.d - a.d);
+  for (const {k} of order) {
+    const z = S.zones[k], c = CAMPUS[k], hov = view.hover === k;
+    if (!z.floors_count) {                                   // the live building: one real laptop, no floor breakdown
+      s += box(P, [c.pos[0], c.pos[1], LIVE_H / 2], [c.size[0] / 2, c.size[1] / 2, LIVE_H / 2 - 0.03], COL[z.state],
+               {windows: true, attr: `data-live="${k}"`, winA: z.state === 'waiting' ? .3 : .8});
+      continue;
+    }
+    for (let i = 0; i < z.floors_count; i++) {
+      const st = floorState(z, i);
+      s += box(P, [c.pos[0], c.pos[1], i * FH + FH / 2], [c.size[0] / 2, c.size[1] / 2, FH / 2 - 0.03], COL[st],
+               {windows: true, bright: hov ? 1.18 : 1, attr: `data-zone="${k}" style="cursor:pointer"`, winA: st === 'waiting' ? .3 : .8});
+    }
+  }
+  for (const {k} of order) {
+    const z = S.zones[k], c = CAMPUS[k], live = !z.floors_count, top = P([c.pos[0], c.pos[1], live ? LIVE_H : z.floors_count * FH]);
+    const aff = z.affected_floors.length ? ' \u00B7 FLOOR ' + z.affected_floors.join(', ') : '';
+    s += pill(top[0], top[1] - 58, NAMES[k], SYM[z.state] + ' ' + LABEL[z.state] + aff, COL[z.state],
+              live ? `data-live="${k}"` : `data-zone="${k}" style="cursor:pointer"`, view.hover === k, live ? 'LIVE' : 'SIMULATED');
+  }
+  return s;
+}
+
+function renderBuilding() {
+  const z = S.zones[view.zone], n = z.floors_count, W = 5.8, D = 4.0, gap = view.explode ? 1.15 : 0.14;
+  const totalH = n * FH + (n - 1) * gap, sc = (view.explode ? 46 : 62) * view.zoom;
+  const P = makeProj(sc, 285, 285, [0, 0, totalH / 2]);
+  let s = groundPlate(P, W / 2 + 1.5, D / 2 + 1.4, -0.06, 'rgba(19,28,46,.96)');
+  if (z.state === 'red') s += ring(P, 0, 0, -0.03, W / 2 + 0.7, rgba(COL.red), 3, 'class="pulse" data-base="0.8"');
+  const items = []; let overlay = '';
+  for (let i = 0; i < n; i++) {
+    const zc = i * (FH + gap) + FH / 2, top = zc + FH / 2, f = z.floors[i], st = floorState(z, i);
+    const sel = view.floor === i + 1;
+    const g = box(P, [0, 0, zc], [W / 2, D / 2, FH / 2], COL[st], {windows: true, sel, alpha: 0.82, attr: `data-floor="${i + 1}" style="cursor:pointer"`, winA: st === 'waiting' ? .3 : .85});
+    // Wi-Fi coverage rings on the roof of this floor: big and solid = strong signal, small and dashed = weak.
+    // They are drawn in a final pass on top of the (slightly see-through) slabs so every floor can be read at once.
+    const sig = f.signal_pct !== null && f.signal_pct !== undefined ? f.signal_pct : (st === 'waiting' ? null : 70);
+    if (sig !== null) {
+      const weak = sig < 40, k = Math.max(0.28, sig / 100), sw = (sel ? 1.5 : 1) * (weak ? 2.4 : 2.8);
+      for (let r = 1; r <= 3; r++) overlay += ring(P, 0, 0, top + 0.01, k * (0.9 + 0.75 * r), rgba(COL[st], 1.3, 1 - r * 0.2), sw, weak ? 'stroke-dasharray="5 5"' : '');
+      overlay += box(P, [0, 0, top + 0.17], [0.17, 0.17, 0.17], [56, 189, 248], {});
+    }
+    items.push({d: P([0, 0, zc])[2], g, i, zc, st, f});
+  }
+  items.sort((a, b) => b.d - a.d);
+  for (const it of items) s += it.g;
+  s += overlay;
+  // labels in a fixed column on the right, joined to their floor by a leader line
+  const labels = items.map(it => ({...it, y: P([0, 0, it.zc])[1], x: P([0, 0, it.zc])[0]})).sort((a, b) => a.y - b.y);
+  let last = -99;
+  for (const L of labels) { L.py = Math.max(L.y - 22, last + 54); last = L.py; }
+  for (const L of labels) {
+    const col = COL[L.st], f = L.f, sel = view.floor === L.i + 1;
+    s += `<polyline points="${L.x.toFixed(1)},${L.y.toFixed(1)} 520,${(L.py + 22).toFixed(1)}" stroke="${rgba(col)}" stroke-opacity=".7" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>`;
+    s += `<circle cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="4" fill="${rgba(col)}"/>`;
+    const sub = SYM[L.st] + ' ' + LABEL[L.st] + (f.signal_pct !== null && f.signal_pct !== undefined ? '  \u00B7  signal ' + f.signal_pct + '%' : '');
+    const w = 238, y = L.py;
+    s += `<g data-floor="${L.i + 1}" style="cursor:pointer"><rect x="520" y="${y.toFixed(1)}" width="${w}" height="44" rx="12" fill="rgba(11,18,32,.92)" stroke="${rgba(col)}" stroke-width="${sel ? 3.2 : 2}"/>
+      <text x="534" y="${(y + 19).toFixed(1)}" font-size="16" font-weight="700" fill="#f1f5f9">Floor ${L.i + 1}</text>
+      <text x="534" y="${(y + 37).toFixed(1)}" font-size="13" font-weight="700" fill="${rgba(col)}">${sub}</text></g>`;
+  }
+  return s;
+}
+
+function render() {
+  if (!S || !S.zones) return;
+  setCam();
+  world.innerHTML = view.mode === 'campus' ? renderCampus() : renderBuilding();
+  pulses = [...world.querySelectorAll('.pulse')];
+}
+
+// ============================================================ panels
+function liveCard(show) {
+  const card = document.getElementById('liveCard'), body = document.getElementById('liveBody');
+  const k = S && S.zones ? Object.keys(S.zones).find(x => !S.zones[x].floors_count) : null;
+  if (!show || !k) { card.classList.add('hide'); return; }
+  card.classList.remove('hide'); body.innerHTML = '';
+  const z = S.zones[k], t = el('div'); t.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+  t.appendChild(el('span', 'chip ' + z.state, SYM[z.state] + ' ' + LABEL[z.state]));
+  const b = el('span', '', 'REAL LAPTOP'); b.style.cssText = 'color:#22c55e;font-size:12px;letter-spacing:.08em'; t.appendChild(b);
+  body.appendChild(t);
+  if (z.state === 'waiting') { body.appendChild(el('div', 'diag', 'Waiting for the probe. Run probe.py on a laptop with --server pointing at this computer.')); return; }
+  body.appendChild(el('div', 'diag', z.diagnosis));
+  const g = el('div', 'grid'), row = (a, c) => { g.appendChild(el('span', '', a)); g.appendChild(el('b', '', c)); };
+  row('Gateway', fmt(z.gateway_ms)); row('Internet', fmt(z.external_ms));
+  row('Packet loss', Math.round(z.loss || 0) + '%'); row('Wi-Fi signal', z.signal_pct !== null && z.signal_pct !== undefined ? z.signal_pct + '%' : 'n/a');
+  row('Network', z.ssid || 'n/a'); row('Router (BSSID)', z.bssid || 'n/a');
+  row('Nodes active', z.nodes_active + ' of ' + z.nodes_total); row('Last report', z.age + ' s ago');
+  body.appendChild(g);
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function panels() {
+  const back = document.getElementById('back'), ex = document.getElementById('explode'), card = document.getElementById('floorCard');
+  const inB = view.mode === 'building' && S && S.zones && S.zones[view.zone];
+  back.classList.toggle('hide', !inB); ex.classList.toggle('hide', !inB); card.classList.toggle('hide', !inB);
+  liveCard(!inB);
+  document.getElementById('crumb').innerHTML = inB ? `Campus \u203A <b>${NAMES[view.zone]}</b>` : '<b>Campus</b>';
+  document.getElementById('hint').textContent = inB ? 'Drag to rotate, scroll to zoom. Click a floor to inspect it. Rings show Wi-Fi coverage: wide and solid is strong, small and dashed is weak.'
+    : 'Drag to rotate, scroll to zoom. Click a simulated building to see its floors. Hostel Block A is the live laptop.';
+  if (!inB) return;
+  const z = S.zones[view.zone], body = document.getElementById('floorBody'); body.innerHTML = '';
+  const t = el('div'); t.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+  t.appendChild(el('b', '', NAMES[view.zone])); t.lastChild.style.fontSize = '18px';
+  t.appendChild(el('span', 'chip ' + z.state, SYM[z.state] + ' ' + LABEL[z.state]));
+  if (z.simulated) { const b = el('span', '', 'SIMULATED'); b.style.cssText = 'color:#38bdf8;font-size:12px;letter-spacing:.08em'; t.appendChild(b); }
+  body.appendChild(t);
+  const fl = el('div', 'fl');
+  for (let i = z.floors_count - 1; i >= 0; i--) {
+    const st = floorState(z, i), b = el('button', st + (view.floor === i + 1 ? ' sel' : ''), 'F' + (i + 1) + ' ' + SYM[st]);
+    b.onclick = () => { view.floor = view.floor === i + 1 ? null : i + 1; render(); panels(); };
+    fl.appendChild(b);
+  }
+  body.appendChild(fl);
+  const f = view.floor ? z.floors[view.floor - 1] : null;
+  if (!f) {
+    body.appendChild(el('div', 'diag', z.affected_floors.length ? 'Floor' + (z.affected_floors.length > 1 ? 's ' : ' ') + z.affected_floors.join(' and ') + ' of ' + z.floors_count + ' affected. Click a floor to see why.' : 'All reporting floors look fine. Click a floor to inspect it.'));
+  } else {
+    const st = f.state === 'waiting' && z.unassigned ? z.unassigned.state : f.state;
+    const h = el('div'); h.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:2px';
+    h.appendChild(el('b', '', 'Floor ' + view.floor)); h.appendChild(el('span', 'chip ' + st, SYM[st] + ' ' + LABEL[st])); body.appendChild(h);
+    body.appendChild(el('div', 'diag', f.state === 'waiting'
+      ? (z.unassigned ? 'No node has told us it is on this floor. The building reports as ' + LABEL[z.unassigned.state].toLowerCase() + ' overall.' : 'No node on this floor. HostelPulse cannot see here: this is a blind spot.')
+      : f.diagnosis));
+    if (f.state !== 'waiting') {
+      const g = el('div', 'grid'), row = (a, b) => { g.appendChild(el('span', '', a)); g.appendChild(el('b', '', b)); };
+      row('Nodes active', f.nodes_active + ' of ' + f.nodes_total);
+      row('Wi-Fi signal', f.signal_pct !== null && f.signal_pct !== undefined ? f.signal_pct + '%' : 'n/a');
+      row('Gateway', fmt(f.gateway_ms)); row('Internet', fmt(f.external_ms));
+      row('Packet loss', Math.round(f.loss || 0) + '%'); row('Network', f.ssid || 'n/a');
+      row('Router (BSSID)', f.bssid || 'n/a'); row('Last report', f.age + ' s ago');
+      body.appendChild(g);
+    }
+  }
+  const un = z.unassigned;
+  const note = el('div', 'note', un
+    ? 'A node in this building has not said which floor it is on. Floors are found from the Wi-Fi router a laptop connects to (map it with --map-bssid), or set by hand with probe.py --floor N.'
+    : 'How floors are located: each Wi-Fi router is bolted to a known floor, so the router a laptop connects to tells HostelPulse where that laptop is (BSSID lookup). Floors with no node stay grey.');
+  body.appendChild(note);
+}
+
 let seen = new Set(), first = true, sound = false, actx = null;
 function beep() {
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + 0.35);
-  } catch (e) {}
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.15;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.35); } catch (e) {}
 }
-document.getElementById('sound').onclick = ev => {
-  sound = !sound; ev.target.textContent = 'Sound: ' + (sound ? 'on' : 'off'); ev.target.classList.toggle('on', sound);
-  if (sound) beep();
-};
+document.getElementById('sound').onclick = ev => { sound = !sound; ev.target.textContent = 'Sound: ' + (sound ? 'on' : 'off'); ev.target.classList.toggle('on', sound); if (sound) beep(); };
+
 function tickets(list) {
   const box = document.getElementById('tickets');
   if (!list.length) { box.innerHTML = '<div class="empty">No incidents yet. All quiet.</div>'; return; }
   box.innerHTML = '';
   list.forEach(t => {
-    const d = document.createElement('div'); d.className = 'tk ' + t.severity;
-    const head = {critical: 'CRITICAL ALERT', warning: 'WARNING', resolved: 'RESOLVED'}[t.severity];
-    const b = document.createElement('b'); b.textContent = head + '  |  ' + t.time + (t.simulated ? '  |  SIMULATED' : ''); d.appendChild(b);
-    const loc = document.createElement('div'); loc.textContent = t.zone_name + (t.ssid ? '  (' + t.ssid + ')' : ''); d.appendChild(loc);
-    const dg = document.createElement('div'); dg.textContent = t.diagnosis; d.appendChild(dg);
-    if (t.severity !== 'resolved') {
-      const m = document.createElement('div'); m.className = 'meta';
-      m.textContent = 'Gateway ' + fmt(t.gateway_ms) + '  |  ISP ' + fmt(t.external_ms) + '  |  Loss ' + Math.round(t.loss || 0) + '%' + (t.bssid ? '  |  BSSID ' + t.bssid : '');
-      d.appendChild(m);
-    }
+    const d = el('div', 'tk ' + t.severity);
+    d.appendChild(el('b', '', {critical: 'CRITICAL ALERT', warning: 'WARNING', resolved: 'RESOLVED'}[t.severity] + '  |  ' + t.time + (t.simulated ? '  |  SIMULATED' : '')));
+    d.appendChild(el('div', '', t.where || t.zone_name));
+    d.appendChild(el('div', '', t.diagnosis));
+    if (t.severity !== 'resolved') d.appendChild(el('div', 'meta', 'Gateway ' + fmt(t.gateway_ms) + '  |  ISP ' + fmt(t.external_ms) + '  |  Loss ' + Math.round(t.loss || 0) + '%' + (t.bssid ? '  |  Router ' + t.bssid : '')));
+    d.style.cursor = 'pointer';
+    d.onclick = () => { if (S.zones[t.zone] && S.zones[t.zone].floors_count) { openBuilding(t.zone, t.floor); } };
     box.appendChild(d);
     if (!seen.has(t.id)) { seen.add(t.id); if (!first && sound && t.severity === 'critical') beep(); }
   });
   first = false;
 }
 
-// simulation controls (only shown when the server runs with --simulate)
-let simBuilt = '';
+// simulation controls (only when the server runs with --simulate)
+let simKey = '';
 function simControls(s) {
-  const key = (s.sim || []).join(',');
-  const box = document.getElementById('sim');
-  if (!key) { box.innerHTML = ''; simBuilt = ''; return; }
-  if (key !== simBuilt) {
-    simBuilt = key; box.innerHTML = '<span class="z">Demo controls (simulated zones):</span>';
-    s.sim.forEach(z => {
-      const wrap = document.createElement('span'); wrap.dataset.zone = z;
-      wrap.innerHTML = '<span class="z">' + z + ': </span>';
-      [['ok','OK'],['degraded','Degraded'],['down','ISP down'],['apfail','AP fail'],['blackout','Blackout']].forEach(([m, label]) => {
-        const b = document.createElement('button'); b.textContent = label; b.dataset.mode = m;
-        b.onclick = () => fetch('/api/sim?zone=' + z + '&mode=' + m); wrap.appendChild(b); wrap.appendChild(document.createTextNode(' '));
-      });
-      box.appendChild(wrap);
-    });
-  }
-  box.querySelectorAll('span[data-zone]').forEach(w => w.querySelectorAll('button').forEach(b =>
-    b.classList.toggle('on', (s.sim_modes || {})[w.dataset.zone] === b.dataset.mode)));
+  const box = document.getElementById('sim'), zones = Object.keys(s.sim || {});
+  if (!zones.length) { box.innerHTML = ''; simKey = ''; return; }
+  const key = JSON.stringify(s.sim);
+  if (key === simKey) return;
+  simKey = key; box.innerHTML = '';
+  box.appendChild(el('span', '', 'Demo controls (simulated buildings):'));
+  const zs = el('select'); zones.forEach(z => { const o = el('option', '', NAMES[z]); o.value = z; zs.appendChild(o); });
+  const fs = el('select');
+  const fill = () => { fs.innerHTML = ''; const a = el('option', '', 'All floors'); a.value = 'all'; fs.appendChild(a);
+    for (let i = 1; i <= s.sim[zs.value]; i++) { const o = el('option', '', 'Floor ' + i); o.value = i; fs.appendChild(o); } };
+  zs.onchange = fill; fill(); box.appendChild(zs); box.appendChild(fs);
+  [['ok', 'OK'], ['degraded', 'Degraded'], ['weak', 'Weak signal'], ['down', 'ISP down'], ['apfail', 'AP fail'], ['blackout', 'Blackout']].forEach(([m, label]) => {
+    const b = el('button', '', label); b.onclick = () => fetch(`/api/sim?zone=${zs.value}&floor=${fs.value}&mode=${m}`); box.appendChild(b);
+  });
+  box.appendChild(el('span', '', ' Scenarios:'));
+  const scen = (label, steps) => { const b = el('button', '', label); b.onclick = async () => { for (const [z, f, m] of steps) await fetch(`/api/sim?zone=${z}&floor=${f}&mode=${m}`); }; box.appendChild(b); };
+  if (s.sim['hostel-b']) scen('Hostel B: floor 2 weak signal', [['hostel-b', 'all', 'ok'], ['hostel-b', 2, 'weak']]);
+  if (s.sim['library']) scen('Library: floor 3 ISP down', [['library', 'all', 'ok'], ['library', 3, 'down']]);
+  scen('Everything OK', zones.map(z => [z, 'all', 'ok']));
 }
 
+// ============================================================ navigation and interaction
+let sayTimer = null;
+function say(msg) { const h = document.getElementById('hint'); h.textContent = msg; h.style.color = '#38bdf8'; clearTimeout(sayTimer); sayTimer = setTimeout(() => { h.style.color = ''; panels(); }, 5000); }
+function flash() { svg.classList.remove('fade'); void svg.getBoundingClientRect(); svg.classList.add('fade'); }
+function openBuilding(zone, floor) {
+  view.mode = 'building'; view.zone = zone; view.explode = true; document.getElementById('explode').classList.add('on');
+  Object.assign(view, DEFAULT_VIEW, {pitch: 1.0, yaw: 0.62});
+  const z = S.zones[zone];
+  view.floor = floor || (z.affected_floors.length ? z.affected_floors[0] : null);
+  flash(); render(); panels();
+}
+function backToCampus() {
+  view.mode = 'campus'; view.zone = null; view.floor = null; Object.assign(view, DEFAULT_VIEW);
+  flash(); render(); panels();
+}
+document.getElementById('back').onclick = backToCampus;
+document.getElementById('explode').onclick = ev => { view.explode = !view.explode; ev.target.classList.toggle('on', view.explode); render(); };
+document.getElementById('auto').onclick = ev => { view.auto = !view.auto; ev.target.classList.toggle('on', view.auto); };
+document.getElementById('reset').onclick = () => { Object.assign(view, view.mode === 'campus' ? DEFAULT_VIEW : {yaw: 0.62, pitch: 1.0, zoom: 1}); render(); };
+
+let down = null;
+svg.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, moved: 0}; dragging = true; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', e => {
+  if (down) {
+    const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved += Math.abs(dx) + Math.abs(dy);
+    down.x = e.clientX; down.y = e.clientY;
+    view.yaw += dx * 0.009; view.pitch = Math.max(0.3, Math.min(1.3, view.pitch + dy * 0.006)); render();
+  } else if (view.mode === 'campus') {
+    const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest ? t.closest('[data-zone]') : null;
+    const k = z ? z.getAttribute('data-zone') : null;
+    if (k !== view.hover) { view.hover = k; render(); }
+  }
+});
+svg.addEventListener('pointerup', e => {
+  const moved = down ? down.moved : 99; down = null; dragging = false;
+  if (moved > 6) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY); if (!t || !t.closest) return;
+  if (view.mode === 'campus') {
+    const z = t.closest('[data-zone]'); if (z) openBuilding(z.getAttribute('data-zone'));
+    else if (t.closest('[data-live]')) say('Hostel Block A is the live laptop node, so it reports for the whole building. Floor views are available for the simulated buildings.');
+  }
+  else { const f = t.closest('[data-floor]'); if (f) { const n = +f.getAttribute('data-floor'); view.floor = view.floor === n ? null : n; render(); panels(); } }
+});
+svg.addEventListener('pointerleave', () => { if (view.hover) { view.hover = null; render(); } });
+svg.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.max(0.6, Math.min(2.2, view.zoom * (e.deltaY < 0 ? 1.08 : 0.92))); render(); }, {passive: false});
+
+// animation loop: pulsing alerts and optional auto-rotation
+(function loop(t) {
+  if (view.auto && !dragging && S) { view.yaw += 0.004; render(); }
+  const k = 0.55 + 0.45 * Math.sin(t / 220);
+  for (const p of pulses) p.setAttribute('opacity', (parseFloat(p.getAttribute('data-base')) * k).toFixed(2));
+  requestAnimationFrame(loop);
+})(0);
+
+// ============================================================ polling
 async function tick() {
   const live = document.getElementById('live'), txt = document.getElementById('liveText');
   try {
     const s = await (await fetch('/api/state', {cache: 'no-store'})).json();
     if (!s.zones) throw new Error('starting');
-    for (const id in s.zones) paint(id, s.zones[id]);
-    tickets(s.incidents || []); simControls(s);
+    S = s;
+    if (view.mode === 'building' && !S.zones[view.zone]) { view.mode = 'campus'; }
+    render(); panels(); tickets(s.incidents || []); simControls(s);
     const un = document.getElementById('unmapped');
     if (s.unmapped && s.unmapped.length) {
       un.style.display = 'block';
-      un.textContent = 'Reading received from a network that is not mapped to a zone: ' +
+      un.textContent = 'Reading received from a network that is not mapped to a building: ' +
         s.unmapped.map(u => (u.ssid || 'unknown') + ' (' + u.node + ')').join(', ') + '. Restart the server with --map "NAME=hostel-a".';
     } else un.style.display = 'none';
     live.className = 'dot'; txt.textContent = 'ZERO-TOUCH TELEMETRY ACTIVE  |  ' + s.server_time;
