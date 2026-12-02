@@ -11,8 +11,13 @@ What it measures every cycle:
   * external : can we reach 8.8.8.8 (Google DNS)?    (ISP / backhaul health)
   * portal   : does an HTTP check return the expected 204? (catches captive-portal drops)
   * SSID/BSSID of the Wi-Fi network we are connected to (which hostel/zone we are in)
+  * signal strength and Wi-Fi link rate (Windows), and jitter (how unsteady the latency is)
+  * SPEED: a small download every --speed-every seconds, to the internet and to the HostelPulse server.
+    "internet_mbps" low but "lan_mbps" fine  -> the uplink / ISP is the bottleneck.
+    both low                                  -> the Wi-Fi (access point congestion / weak signal) is the bottleneck.
+    This is what catches "green but videos buffer".
 """
-import argparse, json, platform, re, socket, subprocess, time, urllib.request
+import argparse, json, platform, re, socket, statistics, subprocess, time, urllib.request
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -104,16 +109,65 @@ def get_gateway():
 def parse_wifi(out):
     ssid = re.search(r"^\s*SSID\s*:\s*(.+)$", out, re.M)
     bssid = re.search(r"^\s*(?:AP\s+)?BSSID\s*:\s*(.+)$", out, re.M)   # newer Windows 11 prints "AP BSSID"
-    return {"ssid": ssid.group(1).strip() if ssid else None, "bssid": bssid.group(1).strip() if bssid else None}
+    sig = re.search(r"^\s*Signal\s*:\s*(\d+)\s*%", out, re.M)
+    rate = re.search(r"^\s*Receive rate \(Mbps\)\s*:\s*([\d.]+)", out, re.M)
+    return {"ssid": ssid.group(1).strip() if ssid else None, "bssid": bssid.group(1).strip() if bssid else None,
+            "signal_pct": int(sig.group(1)) if sig else None, "link_mbps": float(rate.group(1)) if rate else None}
 
 
 def get_wifi():
+    empty = {"ssid": None, "bssid": None, "signal_pct": None, "link_mbps": None}
     if not WIN:
-        return {"ssid": None, "bssid": None}
+        return empty
     try:
         return parse_wifi(run(["netsh", "wlan", "show", "interfaces"]))
     except Exception:
-        return {"ssid": None, "bssid": None}
+        return empty
+
+
+def jitter(results):
+    """Spread of the latency samples in ms (None if fewer than 2 replies)."""
+    ok = [r for r in results if r is not None]
+    return round(statistics.pstdev(ok), 1) if len(ok) >= 2 else None
+
+
+# ---------------------------------------------------------------- speed (throughput) tests
+UA = {"User-Agent": "Mozilla/5.0 HostelPulse-probe"}
+INTERNET_URLS = ["https://speed.cloudflare.com/__down?bytes=3000000", "http://ipv4.download.thinkbroadband.com/5MB.zip"]
+
+
+def download_mbps(url, max_bytes=3_000_000, max_secs=4.0):
+    """Download for at most max_secs and return Mbps. Timing starts after the first bytes arrive,
+    so connection set-up doesn't count. None = the test could not run; 0.0 = connected but no data flowed."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=4) as r:
+            first = r.read(16384)
+            if not first:
+                return None
+            start = time.perf_counter()
+            got, ended = 0, False
+            while got < max_bytes and time.perf_counter() - start < max_secs:
+                chunk = r.read(65536)
+                if not chunk:
+                    ended = True
+                    break
+                got += len(chunk)
+            secs = time.perf_counter() - start
+        if ended and got < 100_000:
+            return None                       # file too small to judge speed
+        return round(got * 8 / max(secs, 0.05) / 1e6, 1)
+    except Exception:
+        return None
+
+
+def measure_speeds(server):
+    internet = None
+    for u in INTERNET_URLS:
+        internet = download_mbps(u)
+        if internet is not None:
+            break
+    lan = download_mbps(server.rstrip("/") + "/speedtest?bytes=3000000") if server else None
+    return {"internet_mbps": internet, "lan_mbps": lan}
 
 
 def portal_ok():
@@ -125,7 +179,7 @@ def portal_ok():
         return False
 
 
-def reading(check_portal=True):
+def reading(check_portal=True, speeds=None):
     gw = get_gateway()
     with ThreadPoolExecutor(max_workers=12) as pool:     # all checks run at the same time
         gw_f = [pool.submit(gateway_attempt, gw) for _ in range(ATTEMPTS)] if gw else []
@@ -133,7 +187,8 @@ def reading(check_portal=True):
         portal_f = pool.submit(portal_ok) if check_portal else None
         wifi_f = pool.submit(get_wifi)
         gw_ms, gw_loss = summarize([f.result() for f in gw_f]) if gw else (None, 100.0)
-        ex_ms, ex_loss = summarize([f.result() for f in ex_f])
+        ex_results = [f.result() for f in ex_f]
+        ex_ms, ex_loss = summarize(ex_results)
         wifi = wifi_f.result()
         portal = portal_f.result() if portal_f else None
     return {
@@ -143,6 +198,10 @@ def reading(check_portal=True):
         "gateway_ip": gw, "gateway_ms": gw_ms, "gateway_loss": gw_loss,
         "external_ms": ex_ms, "external_loss": ex_loss,
         "portal_ok": portal,
+        "external_jitter_ms": jitter(ex_results),
+        "signal_pct": wifi["signal_pct"], "link_mbps": wifi["link_mbps"],
+        "internet_mbps": (speeds or {}).get("internet_mbps"), "lan_mbps": (speeds or {}).get("lan_mbps"),
+        "speed_seq": (speeds or {}).get("speed_seq"),
     }
 
 
@@ -159,12 +218,19 @@ def main():
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--server", help="e.g. http://192.168.137.1:5000")
     ap.add_argument("--no-portal", action="store_true", help="skip the HTTP 204 check")
+    ap.add_argument("--speed", action="store_true", help="also run small speed tests (off by default)")
+    ap.add_argument("--speed-every", type=float, default=60, help="seconds between speed tests when --speed is used")
     args = ap.parse_args()
 
     buffer = deque(maxlen=500)   # the "last-gasp" buffer: unsent readings wait here
+    speeds, last_speed, seq = None, 0.0, 0
     while True:
         started = time.time()
-        r = reading(check_portal=not args.no_portal)
+        if args.speed and started - last_speed >= args.speed_every:
+            seq += 1
+            speeds = dict(measure_speeds(args.server), speed_seq=seq)   # run before the latency checks so it doesn't distort them
+            last_speed = time.time()
+        r = reading(check_portal=not args.no_portal, speeds=speeds)
         print(json.dumps(r))
         if args.server:
             buffer.append(r)
